@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>חיה שטינמץ · איפור ושיער לשמחות</title>
+<meta name="description" content="תמונות התרשמות מעבודות איפור ושיער לשמחות">
+<meta name="theme-color" content="#f7f1ea">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://lh3.googleusercontent.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f1ea;
+    --paper: #fffaf5;
+    --ink: #2e2226;
+    --muted: #7d6a6f;
+    --accent: #9b4a5c;
+    --accent-soft: #ead6d5;
+    --line: #e6d9cf;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Assistant', system-ui, sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+  header {
+    text-align: center;
+    padding: 56px 20px 28px;
+  }
+  .tagline {
+    display: inline-block;
+    font-size: 14px;
+    letter-spacing: .12em;
+    color: var(--accent);
+    border-top: 1px solid var(--accent-soft);
+    border-bottom: 1px solid var(--accent-soft);
+    padding: 4px 14px;
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-family: 'Frank Ruhl Libre', serif;
+    font-weight: 500;
+    font-size: clamp(40px, 9vw, 64px);
+    line-height: 1.05;
+    margin: 0;
+  }
+  .subtitle {
+    font-family: 'Frank Ruhl Libre', serif;
+    font-size: clamp(19px, 4.4vw, 24px);
+    color: var(--muted);
+    margin: 10px 0 0;
+  }
+  .intro {
+    max-width: 30em;
+    margin: 18px auto 0;
+    color: var(--muted);
+    font-size: 16px;
+  }
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 16px;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  nav button {
+    font: inherit;
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 20px;
+    cursor: pointer;
+    transition: background .2s, color .2s, border-color .2s;
+  }
+  nav button .count { font-weight: 400; color: var(--muted); font-size: 14px; margin-inline-start: 4px; }
+  nav button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  nav button[aria-pressed="true"] .count { color: var(--accent-soft); }
+
+  main { max-width: 1200px; margin: 0 auto; padding: 8px 12px 24px; }
+  .grid { columns: 2; column-gap: 10px; }
+  @media (min-width: 700px) { .grid { columns: 3; column-gap: 14px; } main { padding: 8px 20px 32px; } }
+  @media (min-width: 1050px) { .grid { columns: 4; } }
+  .tile {
+    display: block;
+    width: 100%;
+    margin: 0 0 10px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--accent-soft);
+    break-inside: avoid;
+    cursor: zoom-in;
+    aspect-ratio: 3 / 4;
+  }
+  @media (min-width: 700px) { .tile { margin-bottom: 14px; } }
+  .tile.loaded { aspect-ratio: auto; background: none; }
+  .tile img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity .5s, transform .6s;
+  }
+  .tile.loaded img { opacity: 1; height: auto; }
+  .tile:hover img { transform: scale(1.03); }
+  .tile:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .tile.failed { display: none; }
+
+  .status { text-align: center; color: var(--muted); padding: 40px 0; }
+
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 8px 20px 24px; }
+
+  .contact {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--bg) 60%, transparent);
+  }
+  .contact a {
+    flex: 1;
+    max-width: 230px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 52px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 17px;
+    text-decoration: none;
+    box-shadow: 0 6px 20px rgba(46, 34, 38, .14);
+  }
+  .contact svg { width: 22px; height: 22px; flex: none; }
+  .call { background: var(--ink); color: var(--paper); }
+  .wa { background: var(--paper); color: var(--ink); border: 1px solid var(--line); }
+  .wa svg { color: #1f9d55; }
+
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgba(22, 16, 18, .96);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    touch-action: pan-y;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 100vw;
+    max-height: 100dvh;
+    object-fit: contain;
+    user-select: none;
+    -webkit-user-drag: none;
+    transition: opacity .2s;
+  }
+  .lb-btn {
+    position: absolute;
+    border: 0;
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .lb-btn:hover { background: rgba(255, 255, 255, .22); }
+  .lb-btn svg { width: 24px; height: 24px; }
+  .lb-close { top: calc(14px + env(safe-area-inset-top)); left: 14px; }
+  .lb-prev { right: 14px; top: 50%; transform: translateY(-50%); }
+  .lb-next { left: 14px; top: 50%; transform: translateY(-50%); }
+  .lb-count {
+    position: absolute;
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    color: rgba(255, 255, 255, .75);
+    font-size: 15px;
+    letter-spacing: .05em;
+  }
+  @media (hover: none) { .lb-prev, .lb-next { display: none; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="tagline" id="tagline"></div>
+  <h1 id="name"></h1>
+  <p class="subtitle" id="subtitle"></p>
+  <p class="intro" id="intro"></p>
+</header>
+
+<nav id="tabs" aria-label="סינון לפי סוג"></nav>
+
+<main>
+  <div class="grid" id="grid"></div>
+  <p class="status" id="status">טוען תמונות…</p>
+</main>
+
+<footer id="footer"></footer>
+
+<div class="contact" id="contact" hidden></div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="תצוגת תמונה">
+  <img id="lbImg" alt="">
+  <button class="lb-btn lb-close" id="lbClose" aria-label="סגירה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button class="lb-btn lb-prev" id="lbPrev" aria-label="הקודמת"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button class="lb-btn lb-next" id="lbNext" aria-label="הבאה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <div class="lb-count" id="lbCount"></div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+// Photos are copied into img/ at deploy time; Drive is the fallback for any that are missing.
+const img = (id, size) => `img/${id}-${size}.jpg`;
+const drive = (id, size) => `https://lh3.googleusercontent.com/d/${id}=w${size === 's' ? 640 : 1800}`;
+function withFallback(el, id, size, onFail) {
+  el.referrerPolicy = 'no-referrer';
+  delete el.dataset.fallback;
+  el.onerror = () => {
+    if (!el.dataset.fallback) { el.dataset.fallback = '1'; el.src = drive(id, size); }
+    else if (onFail) onFail();
+  };
+  el.src = img(id, size);
+}
+let all = [];      // [{id, cat}]
+let shown = [];    // ids in the current filter
+let current = 0;
+
+const icons = {
+  phone: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.2 15.2 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.3-.4.2-.4.7-1.4a.5.5 0 000-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 001.8-1.2 2.2 2.2 0 00.1-1.3c0-.1-.2-.2-.5-.3z"/></svg>'
+};
+
+function digits(s) { return (s || '').replace(/\D/g, ''); }
+
+function renderSettings(s) {
+  $('tagline').textContent = s.tagline || '';
+  $('tagline').hidden = !s.tagline;
+  $('name').textContent = s.name || '';
+  $('subtitle').textContent = s.subtitle || '';
+  $('intro').textContent = s.intro || '';
+  $('footer').textContent = `© ${new Date().getFullYear()} ${s.name || ''}`;
+  if (s.name) document.title = `${s.name} · ${s.subtitle || 'גלריה'}`;
+
+  const phone = digits(s.phone);
+  let wa = digits(s.whatsapp || s.phone);
+  if (wa.startsWith('0')) wa = '972' + wa.slice(1);
+  const links = [];
+  if (phone) links.push(`<a class="call" href="tel:${phone}">${icons.phone}התקשרי</a>`);
+  if (wa) links.push(`<a class="wa" href="https://wa.me/${wa}" target="_blank" rel="noopener">${icons.wa}וואטסאפ</a>`);
+  $('contact').innerHTML = links.join('');
+  $('contact').hidden = !links.length;
+  if (!links.length) document.body.style.paddingBottom = '0';
+}
+
+function renderTabs(categories) {
+  const tabs = [{ name: 'הכל', count: all.length, key: '' }, ...categories.map((c) => ({ name: c.name, count: c.images.length, key: c.name }))];
+  $('tabs').innerHTML = '';
+  if (categories.length < 2) { $('tabs').hidden = true; return; }
+  for (const t of tabs) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = `${t.name}<span class="count">${t.count}</span>`;
+    b.setAttribute('aria-pressed', t.key === '' ? 'true' : 'false');
+    b.onclick = () => {
+      for (const x of $('tabs').children) x.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-pressed', 'true');
+      renderGrid(t.key);
+      window.scrollTo({ top: $('tabs').offsetTop, behavior: 'smooth' });
+    };
+    $('tabs').append(b);
+  }
+}
+
+// "All" interleaves the categories so makeup and hair alternate instead of coming in blocks.
+function interleave(categories) {
+  const out = [];
+  const lists = categories.map((c) => c.images.map((id) => ({ id, cat: c.name })));
+  const total = lists.reduce((n, l) => n + l.length, 0);
+  const pos = lists.map(() => 0);
+  while (out.length < total) {
+    let best = -1, bestRatio = 2;
+    lists.forEach((l, i) => {
+      if (pos[i] >= l.length) return;
+      const r = pos[i] / l.length;
+      if (r < bestRatio) { bestRatio = r; best = i; }
+    });
+    out.push(lists[best][pos[best]++]);
+  }
+  return out;
+}
+
+function renderGrid(cat) {
+  shown = all.filter((x) => !cat || x.cat === cat).map((x) => x.id);
+  const grid = $('grid');
+  grid.innerHTML = '';
+  shown.forEach((id, i) => {
+    const b = document.createElement('button');
+    b.className = 'tile';
+    b.type = 'button';
+    b.setAttribute('aria-label', `תמונה ${i + 1} מתוך ${shown.length}`);
+    const im = new Image();
+    im.alt = '';
+    im.loading = i < 6 ? 'eager' : 'lazy';
+    im.decoding = 'async';
+    im.onload = () => b.classList.add('loaded');
+    withFallback(im, id, 's', () => b.classList.add('failed'));
+    b.append(im);
+    b.onclick = () => openLightbox(i);
+    grid.append(b);
+  });
+}
+
+function show(i) {
+  current = (i + shown.length) % shown.length;
+  const lb = $('lbImg');
+  lb.style.opacity = '.3';
+  lb.onload = () => { lb.style.opacity = '1'; };
+  withFallback(lb, shown[current], 'l');
+  $('lbCount').textContent = `${current + 1} / ${shown.length}`;
+  // Warm up the neighbours so swiping feels instant.
+  [current + 1, current - 1].forEach((j) => { new Image().src = img(shown[(j + shown.length) % shown.length], 'l'); });
+}
+
+function openLightbox(i) {
+  $('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  show(i);
+  history.pushState({ lb: true }, '');
+}
+
+function closeLightbox(fromHistory) {
+  if (!$('lightbox').classList.contains('open')) return;
+  $('lightbox').classList.remove('open');
+  document.body.style.overflow = '';
+  $('lbImg').removeAttribute('src');
+  if (!fromHistory && history.state && history.state.lb) history.back();
+}
+
+$('lbClose').onclick = () => closeLightbox();
+// RTL: "next" sits on the left, "previous" on the right.
+$('lbNext').onclick = (e) => { e.stopPropagation(); show(current + 1); };
+$('lbPrev').onclick = (e) => { e.stopPropagation(); show(current - 1); };
+$('lightbox').onclick = (e) => { if (e.target.id === 'lightbox') closeLightbox(); };
+window.addEventListener('popstate', () => closeLightbox(true));
+document.addEventListener('keydown', (e) => {
+  if (!$('lightbox').classList.contains('open')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowLeft') show(current + 1);
+  if (e.key === 'ArrowRight') show(current - 1);
+});
+
+let touchX = null, touchY = null;
+$('lightbox').addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+$('lightbox').addEventListener('touchend', (e) => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  const dy = e.changedTouches[0].clientY - touchY;
+  touchX = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(current + (dx > 0 ? 1 : -1));
+  else if (dy > 90 && Math.abs(dy) > Math.abs(dx)) closeLightbox();
+});
+
+Promise.all([
+  fetch('settings.json', { cache: 'no-cache' }).then((r) => r.json()),
+  fetch('images.json', { cache: 'no-cache' }).then((r) => r.json())
+]).then(([s, data]) => {
+  renderSettings(s);
+  const categories = data.categories.filter((c) => c.images.length);
+  all = interleave(categories);
+  renderTabs(categories);
+  renderGrid('');
+  $('status').hidden = true;
+}).catch(() => {
+  $('status').textContent = 'לא הצלחנו לטעון את התמונות. נסו לרענן את הדף.';
+});
+</script>
+</body>
+</html>
