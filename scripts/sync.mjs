@@ -47,7 +47,8 @@ const loose = [];
 for (const e of await listFolder(settings.driveFolderId)) {
   if (e.isFolder) {
     const images = await collectImages(e.id, 1);
-    images.sort((a, b) => sortKey(b.name).localeCompare(sortKey(a.name)));
+    // Plain code-point order: localeCompare differs between Windows and the Linux runner.
+    images.sort((a, b) => { const x = sortKey(a.name), y = sortKey(b.name); return x < y ? 1 : x > y ? -1 : 0; });
     if (images.length) categories.push({ name: e.title, images: images.map((i) => i.id) });
   } else if (e.isImage) {
     loose.push(e.id);
