@@ -180,7 +180,10 @@ function makeFan(cat) {
       if (a > 4.5) { c.style.visibility = 'hidden'; continue; }
       c.style.visibility = 'visible';
       // RTL: the next photos wait on the left and come in from there.
-      const x = -Math.sign(p) * spread(a);
+      // While two photos trade places they swing apart, so at the halfway point, where the
+      // front one hands over to the next, they no longer overlap and nothing pops.
+      const swing = a < 1 ? W * 0.38 * Math.sin(Math.PI * a) : 0;
+      const x = -Math.sign(p) * (spread(a) + swing);
       const s = 1 - 0.12 * Math.min(a, 4);
       const r = -p * 2.5;
       c.style.transform = `translateX(${x.toFixed(1)}px) scale(${s.toFixed(3)}) rotate(${r.toFixed(2)}deg)`;
