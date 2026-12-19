@@ -47,7 +47,6 @@
     border-bottom: 1px solid transparent; transition: color .2s, border-color .2s;
   }
   .rubrics button:hover { color: var(--ink); }
-  .rubrics:not(:has([aria-pressed="true"])) button { color: var(--ink); }   /* before a choice, both read as open doors */
   .rubrics button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
   .to-contact { color: var(--soft); text-decoration: none; transition: color .2s; }
   .to-contact:hover { color: var(--ink); }
@@ -65,6 +64,9 @@
   .tile img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s ease; }
   .tile.loaded img { height: auto; opacity: 1; }
   .tile.failed { display: none; }
+  .tile.blank { cursor: default; }
+  .col:nth-child(2) .tile.blank:nth-child(odd), .col:nth-child(4) .tile.blank:nth-child(even) { aspect-ratio: 4 / 5; }
+  .col:nth-child(3) .tile.blank:nth-child(odd) { aspect-ratio: 2 / 3; }
   .status { color: var(--soft); margin: 24px 0 0; }
 
   /* ---------- contact & footer ---------- */
@@ -239,8 +241,12 @@ function makeColumns(k) {
   grid.innerHTML = '';
   return Array.from({ length: k }, () => { const c = document.createElement('div'); c.className = 'col'; grid.append(c); return c; });
 }
+function renderBlanks() {
+  const cols = makeColumns(columnCount());
+  cols.forEach((c) => { c.innerHTML = '<div class="tile blank"></div>'.repeat(3); });
+}
 function renderGrid() {
-  shown = filter ? all.filter((x) => x.cat === filter) : [];   // nothing until a section is chosen
+  shown = all.filter((x) => !filter || x.cat === filter);
   const cols = makeColumns(columnCount());
   const heights = cols.map(() => 0);
   $('grid').removeAttribute('aria-busy');
@@ -412,7 +418,7 @@ stage.addEventListener('pointerup', endPointer);
 stage.addEventListener('pointercancel', endPointer);
 
 /* ---------- start ---------- */
-// The page opens with no photos: they appear once a section is chosen.
+renderBlanks();
 Promise.all([
   fetch('settings.json', { cache: 'no-cache' }).then((r) => r.json()),
   fetch('images.json', { cache: 'no-cache' }).then((r) => r.json()),
@@ -425,7 +431,7 @@ Promise.all([
   const order = ['איפור', 'תסרוקות'];
   categories.sort((a, b) => ((order.indexOf(a.name) + 1) || 99) - ((order.indexOf(b.name) + 1) || 99));
   all = categories.flatMap((c) => c.images.map((id, i) => ({ id, cat: c.name, n: i + 1, total: c.images.length })));
-  filter = '';
+  filter = categories[0] ? categories[0].name : '';
   lastCols = columnCount();
   renderRubrics(categories);
   renderGrid();
