@@ -47,7 +47,6 @@
   }
   .rubrics button:hover { color: var(--ink); }
   .rubrics button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
-  .rubrics .n { font: 400 13px/1 'Assistant', sans-serif; color: var(--soft); margin-inline-start: 8px; letter-spacing: .04em; vertical-align: super; }
   .to-contact { color: var(--soft); text-decoration: none; transition: color .2s; }
   .to-contact:hover { color: var(--ink); }
   .intro { margin: 18px 0 0; max-width: 30em; color: var(--soft); font-size: 16px; }
@@ -217,7 +216,7 @@ function renderRubrics(categories) {
     const li = document.createElement('li');
     const b = document.createElement('button');
     b.type = 'button';
-    b.innerHTML = `${c.name}<span class="n">${c.images.length}</span>`;
+    b.textContent = c.name;
     b.setAttribute('aria-pressed', String(c.name === filter));
     b.onclick = () => {
       filter = c.name;
