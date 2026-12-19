@@ -268,7 +268,8 @@ function makeFan(cat) {
       return;
     }
     const [tA, xA] = d.samples[0], [tB, xB] = d.samples[d.samples.length - 1];
-    const v = tB > tA ? (xB - xA) / (tB - tA) : 0;          // px per ms
+    // px per ms; too few milliseconds of samples gives a meaningless spike, so ignore it.
+    const v = tB - tA >= 12 ? clamp((xB - xA) / (tB - tA), -6, 6) : 0;
     const step = W * 0.6;
     let target = Math.round(pos + clamp(v * 280 / step, -14, 14));
     const start = Math.round(d.pos0);
