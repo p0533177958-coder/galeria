@@ -34,25 +34,24 @@
   @media (min-width: 720px) { :root { --edge: 40px; --gap: 8px; } }
 
   /* ---------- header ---------- */
-  header.wrap { padding-top: 44px; padding-bottom: 28px; }
+  header.wrap { padding-top: 44px; padding-bottom: 40px; }
   .top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 18px 40px; }
   h1 { margin: 0; font: 400 clamp(38px, 9vw, 58px)/1 'Frank Ruhl Libre', serif; letter-spacing: -.005em; }
-  nav { display: flex; align-items: baseline; gap: 26px; font-size: 15px; }
-  .filters { display: flex; gap: 22px; margin: 0; padding: 0; list-style: none; }
-  .filters button {
-    font: inherit; color: var(--soft); background: none; border: 0; padding: 2px 0 3px; cursor: pointer;
+  nav { font-size: 15px; }
+  /* The two sections, centred above the gallery: the one thing to choose on the page. */
+  .rubrics { display: flex; justify-content: center; gap: clamp(44px, 12vw, 96px); margin: 0 0 34px; padding: 0; list-style: none; }
+  .rubrics button {
+    font: 400 clamp(30px, 7vw, 40px)/1.1 'Frank Ruhl Libre', serif;
+    color: var(--soft); background: none; border: 0; padding: 0 0 8px; cursor: pointer;
     border-bottom: 1px solid transparent; transition: color .2s, border-color .2s;
   }
-  .filters button:hover { color: var(--ink); }
-  .filters button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
-  .filters .n { font-size: 12px; color: var(--soft); margin-inline-start: 4px; letter-spacing: .04em; }
+  .rubrics button:hover { color: var(--ink); }
+  .rubrics button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+  .rubrics .n { font: 400 13px/1 'Assistant', sans-serif; color: var(--soft); margin-inline-start: 8px; letter-spacing: .04em; vertical-align: super; }
   .to-contact { color: var(--soft); text-decoration: none; transition: color .2s; }
   .to-contact:hover { color: var(--ink); }
   .intro { margin: 18px 0 0; max-width: 30em; color: var(--soft); font-size: 16px; }
   header hr { border: 0; border-top: 1px solid var(--rule); margin: 28px 0 0; }
-  @media (max-width: 719px) {
-    nav { width: 100%; justify-content: space-between; }
-  }
 
   /* ---------- gallery ---------- */
   .grid { display: flex; gap: var(--gap); align-items: flex-start; }
@@ -118,16 +117,14 @@
 <header class="wrap">
   <div class="top">
     <h1 id="name">חיה שטיינמץ</h1>
-    <nav aria-label="סינון">
-      <ul class="filters" id="filters"></ul>
-      <a class="to-contact" id="toContact" href="#contact" hidden>צרי קשר</a>
-    </nav>
+    <nav><a class="to-contact" id="toContact" href="#contact" hidden>צרי קשר</a></nav>
   </div>
   <p class="intro" id="intro"></p>
   <hr>
 </header>
 
 <main class="wrap">
+  <ul class="rubrics" id="rubrics" aria-label="בחירת סוג עבודה"></ul>
   <div class="grid" id="grid" aria-busy="true"></div>
   <p class="status" id="status" hidden></p>
 
@@ -211,44 +208,26 @@ function renderSettings(s) {
   document.body.classList.toggle('has-bar', bar.length > 0);
 }
 
-/* ---------- filters ---------- */
-function renderFilters(categories) {
-  const list = [{ key: '', name: 'הכל', count: all.length }, ...categories.map((c) => ({ key: c.name, name: c.name, count: c.images.length }))];
-  $('filters').innerHTML = '';
+/* ---------- the two sections ---------- */
+// Only the sections themselves (makeup, hair), no "all": the page always shows one of them.
+function renderRubrics(categories) {
+  $('rubrics').innerHTML = '';
   if (categories.length < 2) return;
-  for (const f of list) {
+  for (const c of categories) {
     const li = document.createElement('li');
     const b = document.createElement('button');
     b.type = 'button';
-    b.innerHTML = `${f.name}<span class="n">${f.count}</span>`;
-    b.setAttribute('aria-pressed', String(f.key === filter));
+    b.innerHTML = `${c.name}<span class="n">${c.images.length}</span>`;
+    b.setAttribute('aria-pressed', String(c.name === filter));
     b.onclick = () => {
-      filter = f.key;
-      for (const x of $('filters').querySelectorAll('button')) x.setAttribute('aria-pressed', 'false');
+      filter = c.name;
+      for (const x of $('rubrics').querySelectorAll('button')) x.setAttribute('aria-pressed', 'false');
       b.setAttribute('aria-pressed', 'true');
       renderGrid();
     };
     li.append(b);
-    $('filters').append(li);
+    $('rubrics').append(li);
   }
-}
-
-// "All" interleaves the categories so makeup and hair alternate instead of coming in blocks.
-function interleave(categories) {
-  const out = [];
-  const lists = categories.map((c) => c.images.map((id, i) => ({ id, cat: c.name, n: i + 1, total: c.images.length })));
-  const total = lists.reduce((n, l) => n + l.length, 0);
-  const pos = lists.map(() => 0);
-  while (out.length < total) {
-    let best = -1, bestRatio = 2;
-    lists.forEach((l, i) => {
-      if (pos[i] >= l.length) return;
-      const r = pos[i] / l.length;
-      if (r < bestRatio) { bestRatio = r; best = i; }
-    });
-    out.push(lists[best][pos[best]++]);
-  }
-  return out;
 }
 const altText = (it) => `${LABEL[it.cat] || it.cat} ${it.n} מתוך ${it.total}`;
 
@@ -448,9 +427,13 @@ Promise.all([
   dims = sizes || {};
   renderSettings(s);
   const categories = data.categories.filter((c) => c.images.length);
-  all = interleave(categories);
+  // Makeup first, then hair, then anything else.
+  const order = ['איפור', 'תסרוקות'];
+  categories.sort((a, b) => ((order.indexOf(a.name) + 1) || 99) - ((order.indexOf(b.name) + 1) || 99));
+  all = categories.flatMap((c) => c.images.map((id, i) => ({ id, cat: c.name, n: i + 1, total: c.images.length })));
+  filter = categories[0] ? categories[0].name : '';
   lastCols = columnCount();
-  renderFilters(categories);
+  renderRubrics(categories);
   renderGrid();
 }).catch(() => {
   $('grid').innerHTML = '';
