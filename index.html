@@ -36,42 +36,55 @@
   h2 { margin: 0; font: 300 30px/1.2 'Frank Ruhl Libre', serif; }
   h2::after { content: ''; display: block; width: 32px; height: 1px; background: var(--line); margin: 14px auto 0; }
 
-  /* The fan: a deck of photos, the top one straight and the ones behind it spread out. */
-  .fan { position: relative; height: min(118vw, 500px); margin-top: 26px; touch-action: pan-y; user-select: none; }
+  /* The fan: the main photo in front, the others shrinking and tucking in behind it on both sides. */
+  .fan {
+    --w: min(58vw, 290px);
+    position: relative; height: calc(var(--w) * 4 / 3 + 30px); margin: 26px -22px 0;
+    touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab;
+    isolation: isolate;   /* keeps the cards' z-index inside the fan, under the full screen view */
+  }
+  .fan.grabbing { cursor: grabbing; }
   .card {
-    position: absolute; top: 4%; left: 50%;
-    width: min(64vw, 300px); aspect-ratio: 3 / 4;
-    margin-left: calc(min(64vw, 300px) / -2);
+    position: absolute; top: 12px; left: 50%;
+    width: var(--w); aspect-ratio: 3 / 4; margin-left: calc(var(--w) / -2);
     border-radius: 10px; overflow: hidden; background: #eadfd5;
     border: 5px solid #fffbf6;
-    box-shadow: 0 10px 30px -12px rgba(43, 32, 36, .35);
-    transform-origin: 50% 100%;
-    transition: transform .45s cubic-bezier(.22, .61, .36, 1), opacity .45s;
-    cursor: pointer;
+    box-shadow: 0 12px 30px -14px rgba(43, 32, 36, .45);
+    will-change: transform;
   }
-  .card img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
-  .card.dragging { transition: none; }
-  .nav { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 6px; }
-  .nav button {
+  .card img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; -webkit-user-drag: none; }
+  .nav { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 4px; }
+  .nav button, .lb-btn {
     width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line);
-    background: none; color: var(--ink); cursor: pointer; display: grid; place-items: center;
+    background: none; color: var(--ink); cursor: pointer; display: grid; place-items: center; padding: 0;
   }
-  .nav svg { width: 20px; height: 20px; }
+  .nav svg, .lb-btn svg { width: 20px; height: 20px; }
   .count { min-width: 64px; color: var(--muted); font-size: 15px; letter-spacing: .08em; }
 
+  /* Full screen view with pinch, double tap and wheel zoom. */
   .lightbox {
-    position: fixed; inset: 0; z-index: 10; background: rgba(24, 17, 20, .96);
-    display: none; align-items: center; justify-content: center;
+    position: fixed; inset: 0; z-index: 100; background: rgba(24, 17, 20, .97);
+    display: none; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
   }
-  .lightbox.open { display: flex; }
-  .lightbox img { max-width: 100vw; max-height: 100dvh; object-fit: contain; }
-  .lightbox button {
-    position: absolute; top: calc(14px + env(safe-area-inset-top)); left: 14px;
-    width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(217, 199, 170, .6);
-    background: none; color: #f8f3ec; cursor: pointer; display: grid; place-items: center;
+  .lightbox.open { display: block; }
+  .stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .stage img {
+    max-width: 100vw; max-height: 100dvh; display: block;
+    transform-origin: 50% 50%; will-change: transform; -webkit-user-drag: none;
+  }
+  .stage img.ease { transition: transform .3s cubic-bezier(.22, .61, .36, 1), opacity .25s; }
+  .lb-bar {
+    position: absolute; inset-inline: 0; top: calc(12px + env(safe-area-inset-top));
+    display: flex; justify-content: space-between; align-items: center; padding: 0 14px; pointer-events: none;
+  }
+  .lb-btn { pointer-events: auto; border-color: rgba(217, 199, 170, .55); color: #f8f3ec; background: rgba(24, 17, 20, .35); }
+  .lb-count { color: rgba(248, 243, 236, .8); font-size: 15px; letter-spacing: .08em; }
+  .lb-hint {
+    position: absolute; inset-inline: 0; bottom: calc(18px + env(safe-area-inset-bottom));
+    text-align: center; color: rgba(248, 243, 236, .6); font-size: 14px; pointer-events: none;
+    transition: opacity .6s;
   }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
 </style>
 </head>
 <body>
@@ -84,8 +97,13 @@
 </main>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="תמונה מוגדלת">
-  <img id="lbImg" alt="">
-  <button id="lbClose" aria-label="סגירה"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="stage" id="stage"><img id="lbImg" alt="" draggable="false"></div>
+  <div class="lb-bar">
+    <button class="lb-btn" id="lbZoom" aria-label="הגדלה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 11h5M11 8.5v5" id="zoomIcon"/></svg></button>
+    <span class="lb-count" id="lbCount" dir="ltr"></span>
+    <button class="lb-btn" id="lbClose" aria-label="סגירה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <p class="lb-hint" id="lbHint">הקשה כפולה או צביטה להגדלה</p>
 </div>
 
 <script>
@@ -103,9 +121,10 @@ function withFallback(el, id, size, onFail) {
   el.src = img(id, size);
 }
 const digits = (s) => (s || '').replace(/\D/g, '');
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const mod = (a, n) => ((a % n) + n) % n;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TITLES = { 'איפור': 'איפור', 'תסרוקות': 'שיער' };
-// Where each card behind the top one sits: [rotation, sideways shift, drop].
-const SPREAD = [[0, 0, 0], [-5, -10, 4], [5, 10, 4], [-9, -18, 10], [9, 18, 10]];
 
 function renderSettings(s) {
   $('name').textContent = s.name || 'חיה שטיינמץ';
@@ -123,99 +142,279 @@ function renderSettings(s) {
   $('contact').hidden = !links.length;
 }
 
+/* ---------- the fan ---------- */
 function makeFan(cat) {
-  const ids = cat.images;
+  const ids = cat.images, n = ids.length;
   const label = TITLES[cat.name] || cat.name;
   const sec = document.createElement('section');
   sec.innerHTML = `<h2>${label}</h2>
-    <div class="fan" aria-roledescription="מניפת תמונות" aria-label="${label}"></div>
+    <div class="fan" tabindex="0" aria-roledescription="מניפת תמונות" aria-label="${label}, החליקי לדפדוף, Enter להגדלה"></div>
     <div class="nav">
       <button type="button" class="prev" aria-label="הקודמת"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
       <span class="count" dir="ltr" aria-live="polite"></span>
       <button type="button" class="next" aria-label="הבאה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
     </div>`;
   const fan = sec.querySelector('.fan');
+  const countEl = sec.querySelector('.count');
   const cards = ids.map((id, i) => {
     const c = document.createElement('div');
     c.className = 'card';
-    c.innerHTML = `<img alt="${label} ${i + 1} מתוך ${ids.length}" draggable="false">`;
+    c.innerHTML = `<img alt="${label} ${i + 1} מתוך ${n}" draggable="false">`;
     fan.append(c);
     return c;
   });
-  let top = 0;
 
-  function layout() {
-    cards.forEach((c, i) => {
-      const k = (i - top + ids.length) % ids.length;   // 0 = top of the deck
-      const visible = k < SPREAD.length;
-      const [r, x, y] = SPREAD[Math.min(k, SPREAD.length - 1)];
-      c.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg)`;
-      c.style.zIndex = ids.length - k;
-      c.style.opacity = visible ? 1 : 0;
-      c.style.pointerEvents = k === 0 ? 'auto' : 'none';
-      c.tabIndex = k === 0 ? 0 : -1;
-      // Load only the cards that show, plus the next one.
+  let pos = 0;          // which photo is in front; fractional while moving
+  let W = 0;            // card width in px
+  let anim = null;
+  const measure = () => { W = cards[0].offsetWidth; };
+
+  // Offset of a card |a| places away: each step tucks in further behind the one before.
+  const spread = (a) => W * 0.3 * (1 - Math.pow(0.55, a)) / 0.45;
+
+  function render() {
+    for (let i = 0; i < n; i++) {
+      let p = mod(i - pos + n / 2, n) - n / 2;      // signed distance from the front, wrapped
+      const a = Math.abs(p);
+      const c = cards[i];
+      if (a > 4.5) { c.style.visibility = 'hidden'; continue; }
+      c.style.visibility = 'visible';
+      // RTL: the next photos wait on the left and come in from there.
+      const x = -Math.sign(p) * spread(a);
+      const s = 1 - 0.12 * Math.min(a, 4);
+      const r = -p * 2.5;
+      c.style.transform = `translateX(${x.toFixed(1)}px) scale(${s.toFixed(3)}) rotate(${r.toFixed(2)}deg)`;
+      c.style.zIndex = 1000 - Math.round(a * 100);
+      c.style.opacity = a > 3.5 ? (4.5 - a).toFixed(2) : 1;
+      c.style.filter = a > 0.05 ? `brightness(${(1 - 0.07 * Math.min(a, 4)).toFixed(3)})` : '';
       const im = c.firstChild;
-      if (k <= SPREAD.length && !im.getAttribute('src')) withFallback(im, ids[i], 's');
-    });
-    sec.querySelector('.count').textContent = `${top + 1} / ${ids.length}`;
+      if (a < 5.5 && !im.getAttribute('src')) withFallback(im, ids[i], 's');
+    }
+    // Warm up a few more past the visible ones.
+    for (let k = 5; k <= 7; k++) {
+      [mod(Math.round(pos) + k, n), mod(Math.round(pos) - k, n)].forEach((i) => {
+        const im = cards[i].firstChild;
+        if (!im.getAttribute('src')) withFallback(im, ids[i], 's');
+      });
+    }
+    countEl.textContent = `${mod(Math.round(pos), n) + 1} / ${n}`;
   }
-  const go = (d) => { top = (top + d + ids.length) % ids.length; layout(); };
+
+  function animateTo(target) {
+    cancelAnimationFrame(anim);
+    const from = pos, dist = target - from;
+    if (reduceMotion || Math.abs(dist) < 0.001) { pos = target; render(); return; }
+    const dur = clamp(280 + 170 * Math.sqrt(Math.abs(dist)), 280, 1100);
+    const t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / dur);
+      pos = from + dist * (1 - Math.pow(1 - k, 3));   // ease-out: fast start, soft landing
+      render();
+      if (k < 1) anim = requestAnimationFrame(step);
+      else pos = target;
+    };
+    anim = requestAnimationFrame(step);
+  }
+  const go = (d) => animateTo(Math.round(pos) + d);
+  const current = () => mod(Math.round(pos), n);
 
   sec.querySelector('.next').onclick = () => go(1);
   sec.querySelector('.prev').onclick = () => go(-1);
   fan.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') go(1);          // RTL: left is "next"
-    if (e.key === 'ArrowRight') go(-1);
-    if (e.key === 'Enter') openLightbox(ids[top], cards[top].firstChild.alt);
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(1); }      // RTL: left is "next"
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(-1); }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(ids, current(), (i) => animateTo(nearest(i))); }
   });
+  // The position nearest to the current one that shows photo i.
+  const nearest = (i) => Math.round(pos) + (mod(i - Math.round(pos) + n / 2, n) - n / 2);
 
-  // Drag the top card sideways to flip to the next photo; a tap opens it full screen.
-  let startX = null, startY = 0, dx = 0;
+  // Dragging: the deck follows the finger; on release a light swipe moves one photo,
+  // a strong flick carries on through several, depending on its speed.
+  let drag = null;
   fan.addEventListener('pointerdown', (e) => {
-    if (e.target !== cards[top]) return;
-    startX = e.clientX; startY = e.clientY; dx = 0;
-    cards[top].classList.add('dragging');
-    cards[top].setPointerCapture(e.pointerId);
+    if (e.button !== 0) return;
+    cancelAnimationFrame(anim);
+    measure();
+    drag = { x0: e.clientX, y0: e.clientY, pos0: pos, t0: performance.now(), samples: [[performance.now(), e.clientX]], axis: null, target: e.target.closest('.card') };
   });
   fan.addEventListener('pointermove', (e) => {
-    if (startX === null) return;
-    dx = e.clientX - startX;
-    cards[top].style.transform = `translate(${dx}px, 0) rotate(${dx / 14}deg)`;
+    if (!drag) return;
+    const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+    if (!drag.axis && Math.hypot(dx, dy) > 6) {
+      drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      if (drag.axis === 'x') { try { fan.setPointerCapture(e.pointerId); } catch {} fan.classList.add('grabbing'); }
+    }
+    if (drag.axis !== 'x') return;
+    const now = performance.now();
+    drag.samples.push([now, e.clientX]);
+    while (drag.samples.length > 2 && now - drag.samples[0][0] > 100) drag.samples.shift();
+    pos = drag.pos0 + dx / (W * 0.6);
+    render();
   });
-  const end = (e) => {
-    if (startX === null) return;
-    const card = cards[top];
-    card.classList.remove('dragging');
-    const moved = Math.abs(dx) > 8 || Math.abs(e.clientY - startY) > 8;
-    startX = null;
-    if (Math.abs(dx) > 60) go(dx > 0 ? 1 : -1);
-    else { layout(); if (!moved) openLightbox(ids[top], card.firstChild.alt); }
+  const release = (e) => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    fan.classList.remove('grabbing');
+    if (d.axis === 'y') return;
+    if (!d.axis) {
+      // A tap: on the front photo it opens full screen; on one behind it brings it forward.
+      const i = d.target ? cards.indexOf(d.target) : -1;
+      if (i < 0) return;
+      if (i === current()) openLightbox(ids, i, (j) => animateTo(nearest(j)));
+      else animateTo(nearest(i));
+      return;
+    }
+    const [tA, xA] = d.samples[0], [tB, xB] = d.samples[d.samples.length - 1];
+    const v = tB > tA ? (xB - xA) / (tB - tA) : 0;          // px per ms
+    const step = W * 0.6;
+    let target = Math.round(pos + clamp(v * 280 / step, -14, 14));
+    const start = Math.round(d.pos0);
+    const moved = e.clientX - d.x0;
+    if (target === start && (Math.abs(moved) > 24 || Math.abs(v) > 0.35)) target = start + Math.sign(moved || v);
+    animateTo(target);
   };
-  fan.addEventListener('pointerup', end);
-  fan.addEventListener('pointercancel', end);
+  fan.addEventListener('pointerup', release);
+  fan.addEventListener('pointercancel', release);
+  addEventListener('resize', () => { measure(); render(); });
 
-  layout();
+  requestAnimationFrame(() => { measure(); render(); });
   return sec;
 }
 
-function openLightbox(id, alt) {
-  const lb = $('lbImg');
-  lb.alt = alt;
-  withFallback(lb, id, 'l');
+/* ---------- full screen view ---------- */
+const lb = { ids: [], i: 0, onChange: null, s: 1, x: 0, y: 0 };
+const lbImg = $('lbImg');
+const MAX_ZOOM = 5;
+
+function applyZoom(ease) {
+  lbImg.classList.toggle('ease', !!ease);
+  lbImg.style.transform = `translate(${lb.x}px, ${lb.y}px) scale(${lb.s})`;
+  $('zoomIcon').setAttribute('d', lb.s > 1.01 ? 'M16 16l4.5 4.5M8.5 11h5' : 'M16 16l4.5 4.5M8.5 11h5M11 8.5v5');
+  $('lbZoom').setAttribute('aria-label', lb.s > 1.01 ? 'הקטנה' : 'הגדלה');
+}
+// Keep the zoomed photo from sliding off screen.
+function bound() {
+  const w = lbImg.offsetWidth * lb.s, h = lbImg.offsetHeight * lb.s;
+  const mx = Math.max(0, (w - innerWidth) / 2), my = Math.max(0, (h - innerHeight) / 2);
+  lb.x = clamp(lb.x, -mx, mx);
+  lb.y = clamp(lb.y, -my, my);
+}
+// Zoom to scale s keeping the screen point (px, py) still.
+function zoomAt(s, px, py, ease) {
+  s = clamp(s, 1, MAX_ZOOM);
+  const cx = innerWidth / 2, cy = innerHeight / 2;
+  const qx = (px - cx - lb.x) / lb.s, qy = (py - cy - lb.y) / lb.s;
+  lb.s = s;
+  lb.x = px - cx - s * qx;
+  lb.y = py - cy - s * qy;
+  if (s === 1) { lb.x = 0; lb.y = 0; }
+  bound();
+  applyZoom(ease);
+}
+function resetZoom(ease) { lb.s = 1; lb.x = 0; lb.y = 0; applyZoom(ease); }
+
+function showPhoto(i) {
+  lb.i = mod(i, lb.ids.length);
+  resetZoom(false);
+  lbImg.style.opacity = '.35';
+  lbImg.onload = () => { lbImg.style.opacity = '1'; };
+  lbImg.alt = `תמונה ${lb.i + 1} מתוך ${lb.ids.length}`;
+  withFallback(lbImg, lb.ids[lb.i], 'l');
+  $('lbCount').textContent = `${lb.i + 1} / ${lb.ids.length}`;
+  [lb.i + 1, lb.i - 1].forEach((j) => { new Image().src = img(lb.ids[mod(j, lb.ids.length)], 'l'); });
+  if (lb.onChange) lb.onChange(lb.i);
+}
+
+function openLightbox(ids, i, onChange) {
+  lb.ids = ids; lb.onChange = onChange;
   $('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  $('lbHint').style.opacity = '1';
+  setTimeout(() => { $('lbHint').style.opacity = '0'; }, 2600);
+  showPhoto(i);
   $('lbClose').focus();
   history.pushState({ lb: true }, '');
 }
 function closeLightbox(fromHistory) {
   if (!$('lightbox').classList.contains('open')) return;
   $('lightbox').classList.remove('open');
-  $('lbImg').removeAttribute('src');
+  document.body.style.overflow = '';
+  lbImg.removeAttribute('src');
   if (!fromHistory && history.state && history.state.lb) history.back();
 }
-$('lightbox').onclick = () => closeLightbox();
+
+$('lbClose').onclick = () => closeLightbox();
+$('lbZoom').onclick = () => (lb.s > 1.01 ? resetZoom(true) : zoomAt(2.5, innerWidth / 2, innerHeight / 2, true));
 addEventListener('popstate', () => closeLightbox(true));
-addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+addEventListener('keydown', (e) => {
+  if (!$('lightbox').classList.contains('open')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowLeft') showPhoto(lb.i + 1);
+  if (e.key === 'ArrowRight') showPhoto(lb.i - 1);
+  if (e.key === '+' || e.key === '=') zoomAt(lb.s * 1.5, innerWidth / 2, innerHeight / 2, true);
+  if (e.key === '-') zoomAt(lb.s / 1.5, innerWidth / 2, innerHeight / 2, true);
+});
+$('stage').addEventListener('wheel', (e) => {
+  e.preventDefault();
+  zoomAt(lb.s * Math.exp(-e.deltaY * 0.002), e.clientX, e.clientY, false);
+}, { passive: false });
+
+// Gestures: two fingers pinch, one finger pans when zoomed or swipes between photos when not,
+// a double tap zooms in or back out.
+const pts = new Map();
+let g = null, lastTap = null;
+const stage = $('stage');
+function startGesture() {
+  const p = [...pts.values()];
+  if (p.length >= 2) {
+    g = { pinch: true, d0: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), s0: lb.s, moved: true };
+  } else if (p.length === 1) {
+    g = { pinch: false, x0: p[0].x, y0: p[0].y, bx: lb.x, by: lb.y, t0: performance.now(), moved: g ? g.moved : false };
+  } else g = null;
+}
+stage.addEventListener('pointerdown', (e) => {
+  try { stage.setPointerCapture(e.pointerId); } catch {}
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pts.size === 1) g = null;
+  startGesture();
+});
+stage.addEventListener('pointermove', (e) => {
+  if (!pts.has(e.pointerId) || !g) return;
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  const p = [...pts.values()];
+  if (g.pinch && p.length >= 2) {
+    const d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+    zoomAt(g.s0 * d / g.d0, (p[0].x + p[1].x) / 2, (p[0].y + p[1].y) / 2, false);
+    return;
+  }
+  const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
+  if (Math.hypot(dx, dy) > 8) g.moved = true;
+  if (lb.s > 1.01) { lb.x = g.bx + dx; lb.y = g.by + dy; bound(); applyZoom(false); }
+  else if (g.moved) { lbImg.classList.remove('ease'); lbImg.style.transform = `translate(${dx}px, ${Math.max(0, dy) * 0.6}px)`; }
+});
+function endPointer(e) {
+  if (!pts.has(e.pointerId)) return;
+  const was = g;
+  pts.delete(e.pointerId);
+  if (pts.size > 0) { startGesture(); return; }   // a finger is still down: keep panning from here
+  g = null;
+  if (!was || was.pinch) { if (lb.s < 1.05) resetZoom(true); return; }
+  const dx = e.clientX - was.x0, dy = e.clientY - was.y0;
+  if (!was.moved) {
+    const now = performance.now();
+    if (lastTap && now - lastTap.t < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) {
+      lastTap = null;
+      if (lb.s > 1.01) resetZoom(true); else zoomAt(2.5, e.clientX, e.clientY, true);
+    } else lastTap = { t: now, x: e.clientX, y: e.clientY };
+    return;
+  }
+  if (lb.s > 1.01) return;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) showPhoto(lb.i + (dx > 0 ? 1 : -1));   // RTL
+  else if (dy > 110) closeLightbox();
+  else resetZoom(true);
+}
+stage.addEventListener('pointerup', endPointer);
+stage.addEventListener('pointercancel', endPointer);
 
 Promise.all([
   fetch('settings.json', { cache: 'no-cache' }).then((r) => r.json()),
