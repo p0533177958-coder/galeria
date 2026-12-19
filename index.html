@@ -8,111 +8,148 @@
 <meta name="robots" content="noindex, nofollow, noimageindex, noarchive">
 <meta name="googlebot" content="noindex, nofollow, noimageindex">
 <meta name="description" content="תמונות התרשמות מעבודות איפור ושיער לשמחות">
-<meta name="theme-color" content="#14110f">
+<meta name="theme-color" content="#faf8f5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bellefair&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400&family=Assistant:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #14110f;
-    --text: #ede6db;
-    --soft: #a39a8e;
-    --rule: rgba(237, 230, 219, .16);
-    --font: 'Bellefair', 'David', serif;
+    --paper: #faf8f5;
+    --ink: #1e1b1a;
+    --soft: #756d67;        /* the brief's #8a827c, darkened a step to pass AA on small text */
+    --rule: #e4dfd9;
+    --blank: #efebe6;
+    --gap: 7px;
+    --edge: 20px;
   }
   * { box-sizing: border-box; }
-  html { background: var(--bg); }
   body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font: 400 19px/1.6 var(--font);
-    -webkit-font-smoothing: antialiased;
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 400 16px/1.65 'Assistant', system-ui, sans-serif;
     -webkit-tap-highlight-color: transparent;
-    overflow-x: hidden;
-    opacity: 0; transition: opacity 1.2s ease;
   }
-  body.ready { opacity: 1; }
-  main { max-width: 600px; margin: 0 auto; padding: 72px 28px calc(64px + env(safe-area-inset-bottom)); }
+  a { color: inherit; }
+  :focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 0 var(--edge); }
+  @media (min-width: 720px) { :root { --edge: 40px; --gap: 8px; } }
 
-  header { margin-bottom: 72px; }
-  .tagline { margin: 0 0 22px; color: var(--soft); font-size: 17px; }
-  h1 { margin: 0; font-weight: 400; font-size: clamp(64px, 19vw, 104px); line-height: .92; letter-spacing: -.01em; }
-  h1 span { display: block; }
-  h1 span + span { padding-inline-start: .55em; }   /* the surname steps in, as on a printed card */
-  .intro { margin: 34px 0 0; max-width: 19em; color: var(--soft); font-size: 19px; line-height: 1.7; }
-  .contact { display: flex; gap: 28px; margin-top: 26px; }
-  .contact a { color: var(--text); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; font-size: 20px; }
-
-  section { padding-top: 22px; border-top: 1px solid var(--rule); margin-top: 64px; }
-  .head { display: flex; align-items: baseline; justify-content: space-between; }
-  h2 { margin: 0; font-weight: 400; font-size: 40px; line-height: 1; }
-  .total { color: var(--soft); font-size: 16px; }
-
-  /* The fan: the main photo in front, the others shrinking and receding behind it on both sides. */
-  .fan {
-    --w: min(60vw, 300px);
-    position: relative; height: calc(var(--w) * 4 / 3 + 36px); margin: 30px -28px 0;
-    touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab;
-    isolation: isolate;   /* keeps the photos' z-index inside the fan, under the full screen view */
+  /* ---------- header ---------- */
+  header.wrap { padding-top: 44px; padding-bottom: 28px; }
+  .top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 18px 40px; }
+  h1 { margin: 0; font: 400 clamp(38px, 9vw, 58px)/1 'Frank Ruhl Libre', serif; letter-spacing: -.005em; }
+  nav { display: flex; align-items: baseline; gap: 26px; font-size: 15px; }
+  .filters { display: flex; gap: 22px; margin: 0; padding: 0; list-style: none; }
+  .filters button {
+    font: inherit; color: var(--soft); background: none; border: 0; padding: 2px 0 3px; cursor: pointer;
+    border-bottom: 1px solid transparent; transition: color .2s, border-color .2s;
   }
-  .fan.grabbing { cursor: grabbing; }
-  .card {
-    position: absolute; top: 18px; left: 50%;
-    width: var(--w); aspect-ratio: 3 / 4; margin-left: calc(var(--w) / -2);
-    overflow: hidden; background: #1f1b18;
-    box-shadow: 0 28px 50px -20px rgba(0, 0, 0, .7);
-    will-change: transform;
+  .filters button:hover { color: var(--ink); }
+  .filters button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+  .filters .n { font-size: 12px; color: var(--soft); margin-inline-start: 4px; letter-spacing: .04em; }
+  .to-contact { color: var(--soft); text-decoration: none; transition: color .2s; }
+  .to-contact:hover { color: var(--ink); }
+  .intro { margin: 18px 0 0; max-width: 30em; color: var(--soft); font-size: 16px; }
+  header hr { border: 0; border-top: 1px solid var(--rule); margin: 28px 0 0; }
+  @media (max-width: 719px) {
+    nav { width: 100%; justify-content: space-between; }
   }
-  .card img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; -webkit-user-drag: none; }
 
-  .nav { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
-  .nav button, .lb-bar button {
-    font: inherit; font-size: 17px; color: var(--soft); background: none; border: 0;
-    padding: 10px 0; cursor: pointer; transition: color .3s;
+  /* ---------- gallery ---------- */
+  .grid { display: flex; gap: var(--gap); align-items: flex-start; }
+  .col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--gap); }
+  .tile {
+    display: block; width: 100%; padding: 0; border: 0; border-radius: 0;
+    background: var(--blank); cursor: zoom-in; aspect-ratio: 3 / 4; overflow: hidden;
   }
-  .nav button:hover, .lb-bar button:hover { color: var(--text); }
-  .count { color: var(--soft); font-size: 17px; font-variant-numeric: tabular-nums; }
+  .tile.loaded { aspect-ratio: auto; background: none; }
+  .tile img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s ease; }
+  .tile.loaded img { height: auto; opacity: 1; }
+  .tile.failed { display: none; }
+  .tile.blank { cursor: default; }
+  .col:nth-child(2) .tile.blank:nth-child(odd), .col:nth-child(4) .tile.blank:nth-child(even) { aspect-ratio: 4 / 5; }
+  .col:nth-child(3) .tile.blank:nth-child(odd) { aspect-ratio: 2 / 3; }
+  .status { color: var(--soft); margin: 24px 0 0; }
 
-  /* Full screen view with pinch, double tap and wheel zoom. */
+  /* ---------- contact & footer ---------- */
+  .contact { margin-top: 72px; border-top: 1px solid var(--rule); padding: 32px 0 8px; display: grid; gap: 6px; }
+  .contact p { margin: 0; color: var(--soft); }
+  .phone { font: 400 clamp(30px, 7vw, 40px)/1.2 'Frank Ruhl Libre', serif; text-decoration: none; justify-self: start; direction: ltr; }
+  .phone:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+  .wa { justify-self: start; color: var(--soft); text-underline-offset: 4px; text-decoration-thickness: 1px; transition: color .2s; }
+  .wa:hover { color: var(--ink); }
+  footer.wrap { padding-top: 56px; padding-bottom: calc(28px + env(safe-area-inset-bottom)); color: var(--soft); font-size: 13px; letter-spacing: .03em; }
+
+  /* ---------- mobile call bar ---------- */
+  .bar {
+    position: fixed; inset-inline: 0; bottom: 0; z-index: 20;
+    display: flex; border-top: 1px solid var(--rule); background: var(--paper);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .bar a { flex: 1; display: grid; place-items: center; height: 50px; font-size: 15px; font-weight: 600; text-decoration: none; }
+  .bar a:first-child { background: var(--ink); color: var(--paper); }
+  body.has-bar { padding-bottom: calc(51px + env(safe-area-inset-bottom)); }
+  @media (min-width: 900px) { .bar { display: none; } body.has-bar { padding-bottom: 0; } }
+
+  /* ---------- full screen view ---------- */
   .lightbox {
-    position: fixed; inset: 0; z-index: 100; background: #0c0a09;
+    position: fixed; inset: 0; z-index: 100; background: #121010; color: #e9e4de;
     display: none; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
   }
   .lightbox.open { display: block; }
   .stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-  .stage img {
-    max-width: 100vw; max-height: 100dvh; display: block;
-    transform-origin: 50% 50%; will-change: transform; -webkit-user-drag: none;
+  .stage img { max-width: 100vw; max-height: 100dvh; display: block; transform-origin: 50% 50%; -webkit-user-drag: none; }
+  .stage img.ease { transition: transform .3s ease, opacity .25s; }
+  .lb-btn {
+    position: absolute; font: inherit; font-size: 14px; color: inherit; background: none; border: 0;
+    padding: 12px 4px; cursor: pointer; opacity: .75; transition: opacity .2s;
   }
-  .stage img.ease { transition: transform .35s cubic-bezier(.22, .61, .36, 1), opacity .3s; }
-  .lb-bar {
-    position: absolute; inset-inline: 0; top: 0;
-    padding: calc(10px + env(safe-area-inset-top)) 24px 24px;
-    display: flex; justify-content: space-between; align-items: center;
-    background: linear-gradient(rgba(12, 10, 9, .75), rgba(12, 10, 9, 0));
-    pointer-events: none;
+  .lb-btn:hover { opacity: 1; }
+  .lb-close { top: calc(10px + env(safe-area-inset-top)); left: var(--edge); }
+  .lb-zoom { top: calc(10px + env(safe-area-inset-top)); right: var(--edge); }
+  .lb-foot {
+    position: absolute; inset-inline: 0; bottom: calc(10px + env(safe-area-inset-bottom));
+    display: flex; justify-content: space-between; align-items: center; padding: 0 var(--edge); pointer-events: none;
   }
-  .lb-bar button { pointer-events: auto; color: var(--text); }
-  :focus-visible { outline: 1px solid var(--text); outline-offset: 4px; }
-  @media (prefers-reduced-motion: reduce) { body { transition: none; } }
+  .lb-foot .lb-btn { position: static; pointer-events: auto; }
+  .lb-count { font-size: 13px; letter-spacing: .06em; opacity: .65; }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <p class="tagline" id="tagline"></p>
-    <h1 id="name"><span>חיה</span><span>שטיינמץ</span></h1>
-    <p class="intro" id="intro"></p>
-    <div class="contact" id="contact" hidden></div>
-  </header>
-  <div id="fans"></div>
+<header class="wrap">
+  <div class="top">
+    <h1 id="name">חיה שטיינמץ</h1>
+    <nav aria-label="סינון">
+      <ul class="filters" id="filters"></ul>
+      <a class="to-contact" id="toContact" href="#contact" hidden>צרי קשר</a>
+    </nav>
+  </div>
+  <p class="intro" id="intro"></p>
+  <hr>
+</header>
+
+<main class="wrap">
+  <div class="grid" id="grid" aria-busy="true"></div>
+  <p class="status" id="status" hidden></p>
+
+  <section class="contact" id="contact" aria-label="יצירת קשר" hidden>
+    <p id="contactLine"></p>
+    <a class="phone" id="phone" href="#"></a>
+    <a class="wa" id="wa" href="#" target="_blank" rel="noopener" hidden>או בוואטסאפ</a>
+  </section>
 </main>
+
+<footer class="wrap" id="footer"></footer>
+
+<div class="bar" id="bar" hidden></div>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="תמונה מוגדלת">
   <div class="stage" id="stage"><img id="lbImg" alt="" draggable="false"></div>
-  <div class="lb-bar">
-    <button type="button" id="lbClose">סגירה</button>
-    <span class="count" id="lbCount" dir="ltr"></span>
-    <button type="button" id="lbZoom">הגדלה</button>
+  <button type="button" class="lb-btn lb-close" id="lbClose">סגירה</button>
+  <button type="button" class="lb-btn lb-zoom" id="lbZoom">הגדלה</button>
+  <div class="lb-foot">
+    <button type="button" class="lb-btn" id="lbPrev">הקודמת</button>
+    <span class="lb-count" id="lbCount" dir="ltr" aria-live="polite"></span>
+    <button type="button" class="lb-btn" id="lbNext">הבאה</button>
   </div>
 </div>
 
@@ -133,195 +170,157 @@ function withFallback(el, id, size, onFail) {
 const digits = (s) => (s || '').replace(/\D/g, '');
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const mod = (a, n) => ((a % n) + n) % n;
-const pad = (k) => String(k).padStart(2, '0');
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const TITLES = { 'איפור': 'איפור', 'תסרוקות': 'שיער' };
+
+// Texts that settings.json may override.
+const DEFAULTS = {
+  name: 'חיה שטיינמץ',
+  intro: 'לקביעת תור לאיפור או לשיער, אשמח לשיחה טלפונית, כדי לתת לך מענה מדויק, זמין ואישי.',
+  contactLine: 'לתיאום, אשמח לשיחה'
+};
+const LABEL = { 'איפור': 'איפור', 'תסרוקות': 'תסרוקת' };   // singular, for "תסרוקת 4 מתוך 66"
+
+let all = [];       // [{id, cat, n, total}]
+let shown = [];
+let filter = '';
 
 function renderSettings(s) {
-  const name = s.name || 'חיה שטיינמץ';
-  $('name').innerHTML = '';
-  for (const word of name.split(/\s+/)) {
-    const span = document.createElement('span');
-    span.textContent = word;
-    $('name').append(span);
-  }
-  document.title = name;
-  $('tagline').textContent = s.tagline || '';
-  $('tagline').hidden = !s.tagline;
-  $('intro').textContent = s.intro || '';
-  // Contact links appear only when settings.json has a number.
+  const t = (k) => (s[k] ? s[k] : DEFAULTS[k]);
+  $('name').textContent = t('name');
+  document.title = t('name');
+  $('intro').textContent = t('intro');
+  $('footer').textContent = `${t('name')} © ${new Date().getFullYear()}`;
+  $('contactLine').textContent = t('contactLine');
+
+  // Contact details appear only when settings.json has a number.
   const phone = digits(s.phone);
   let wa = digits(s.whatsapp || s.phone);
   if (wa.startsWith('0')) wa = '972' + wa.slice(1);
-  const links = [];
-  if (phone) links.push(`<a href="tel:${phone}">שיחה</a>`);
-  if (wa) links.push(`<a href="https://wa.me/${wa}" target="_blank" rel="noopener">וואטסאפ</a>`);
-  $('contact').innerHTML = links.join('');
-  $('contact').hidden = !links.length;
+  $('contact').hidden = !phone;
+  $('toContact').hidden = !phone;
+  if (phone) {
+    $('phone').href = `tel:${phone}`;
+    $('phone').textContent = s.phone.trim();
+  }
+  $('wa').hidden = !wa;
+  if (wa) $('wa').href = `https://wa.me/${wa}`;
+  const bar = [];
+  if (phone) bar.push(`<a href="tel:${phone}">התקשרי</a>`);
+  if (wa) bar.push(`<a href="https://wa.me/${wa}" target="_blank" rel="noopener">וואטסאפ</a>`);
+  $('bar').innerHTML = bar.join('');
+  $('bar').hidden = !bar.length;
+  document.body.classList.toggle('has-bar', bar.length > 0);
 }
 
-/* ---------- the fan ---------- */
-function makeFan(cat) {
-  const ids = cat.images, n = ids.length;
-  const label = TITLES[cat.name] || cat.name;
-  const sec = document.createElement('section');
-  sec.innerHTML = `<div class="head"><h2>${label}</h2><span class="total">${n} עבודות</span></div>
-    <div class="fan" tabindex="0" aria-roledescription="מניפת תמונות" aria-label="${label}, החליקי לדפדוף, Enter להגדלה"></div>
-    <div class="nav">
-      <button type="button" class="prev">הקודמת</button>
-      <span class="count" dir="ltr" aria-live="polite"></span>
-      <button type="button" class="next">הבאה</button>
-    </div>`;
-  const fan = sec.querySelector('.fan');
-  const countEl = sec.querySelector('.count');
-  const cards = ids.map((id, i) => {
-    const c = document.createElement('div');
-    c.className = 'card';
-    c.innerHTML = `<img alt="${label} ${i + 1} מתוך ${n}" draggable="false">`;
-    fan.append(c);
-    return c;
-  });
-
-  let pos = 0;          // which photo is in front; fractional while moving
-  let W = 0;            // card width in px
-  let anim = null;
-  const measure = () => { W = cards[0].offsetWidth; };
-
-  // Offset of a card |a| places away: each step recedes further behind the one before.
-  const spread = (a) => W * 0.28 * (1 - Math.pow(0.55, a)) / 0.45;
-
-  function render() {
-    for (let i = 0; i < n; i++) {
-      const p = mod(i - pos + n / 2, n) - n / 2;      // signed distance from the front, wrapped
-      const a = Math.abs(p);
-      const c = cards[i];
-      if (a > 4.5) { c.style.visibility = 'hidden'; continue; }
-      c.style.visibility = 'visible';
-      // RTL: the next photos wait on the left and come in from there.
-      // While two photos trade places they swing apart, so at the halfway point, where the
-      // front one hands over to the next, they no longer overlap and nothing pops.
-      const swing = a < 1 ? W * 0.4 * Math.sin(Math.PI * a) : 0;
-      const x = -Math.sign(p) * (spread(a) + swing);
-      const s = 1 - 0.13 * Math.min(a, 4);
-      c.style.transform = `translateX(${x.toFixed(1)}px) scale(${s.toFixed(3)})`;
-      c.style.zIndex = 1000 - Math.round(a * 100);
-      c.style.opacity = a > 3.5 ? (4.5 - a).toFixed(2) : 1;
-      // Photos further back sink into the dark background.
-      c.style.filter = a > 0.02 ? `brightness(${(1 - 0.2 * Math.min(a, 3.5)).toFixed(3)})` : '';
-      const im = c.firstChild;
-      if (a < 5.5 && !im.getAttribute('src')) withFallback(im, ids[i], 's');
-    }
-    // Warm up a few more past the visible ones.
-    for (let k = 5; k <= 7; k++) {
-      [mod(Math.round(pos) + k, n), mod(Math.round(pos) - k, n)].forEach((i) => {
-        const im = cards[i].firstChild;
-        if (!im.getAttribute('src')) withFallback(im, ids[i], 's');
-      });
-    }
-    countEl.textContent = `${pad(mod(Math.round(pos), n) + 1)} / ${pad(n)}`;
-  }
-
-  function animateTo(target) {
-    cancelAnimationFrame(anim);
-    const from = pos, dist = target - from;
-    if (reduceMotion || Math.abs(dist) < 0.001) { pos = target; render(); return; }
-    const dur = clamp(320 + 180 * Math.sqrt(Math.abs(dist)), 320, 1200);
-    const t0 = performance.now();
-    const step = (t) => {
-      const k = Math.min(1, (t - t0) / dur);
-      pos = from + dist * (1 - Math.pow(1 - k, 3));   // ease-out: fast start, soft landing
-      render();
-      if (k < 1) anim = requestAnimationFrame(step);
-      else pos = target;
+/* ---------- filters ---------- */
+function renderFilters(categories) {
+  const list = [{ key: '', name: 'הכל', count: all.length }, ...categories.map((c) => ({ key: c.name, name: c.name, count: c.images.length }))];
+  $('filters').innerHTML = '';
+  if (categories.length < 2) return;
+  for (const f of list) {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = `${f.name}<span class="n">${f.count}</span>`;
+    b.setAttribute('aria-pressed', String(f.key === filter));
+    b.onclick = () => {
+      filter = f.key;
+      for (const x of $('filters').querySelectorAll('button')) x.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-pressed', 'true');
+      renderGrid();
     };
-    anim = requestAnimationFrame(step);
+    li.append(b);
+    $('filters').append(li);
   }
-  const go = (d) => animateTo(Math.round(pos) + d);
-  const current = () => mod(Math.round(pos), n);
-  // The position nearest to the current one that shows photo i.
-  const nearest = (i) => Math.round(pos) + (mod(i - Math.round(pos) + n / 2, n) - n / 2);
-
-  sec.querySelector('.next').onclick = () => go(1);
-  sec.querySelector('.prev').onclick = () => go(-1);
-  fan.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') { e.preventDefault(); go(1); }      // RTL: left is "next"
-    if (e.key === 'ArrowRight') { e.preventDefault(); go(-1); }
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(ids, current(), (i) => animateTo(nearest(i))); }
-  });
-
-  // Dragging: the deck follows the finger; on release a light swipe moves one photo,
-  // a strong flick carries on through several, depending on its speed.
-  let drag = null;
-  fan.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
-    cancelAnimationFrame(anim);
-    measure();
-    drag = { x0: e.clientX, y0: e.clientY, pos0: pos, samples: [[performance.now(), e.clientX]], axis: null, target: e.target.closest('.card') };
-  });
-  fan.addEventListener('pointermove', (e) => {
-    if (!drag) return;
-    const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
-    if (!drag.axis && Math.hypot(dx, dy) > 6) {
-      drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-      if (drag.axis === 'x') { try { fan.setPointerCapture(e.pointerId); } catch {} fan.classList.add('grabbing'); }
-    }
-    if (drag.axis !== 'x') return;
-    const now = performance.now();
-    drag.samples.push([now, e.clientX]);
-    while (drag.samples.length > 2 && now - drag.samples[0][0] > 100) drag.samples.shift();
-    pos = drag.pos0 + dx / (W * 0.6);
-    render();
-  });
-  const release = (e) => {
-    if (!drag) return;
-    const d = drag; drag = null;
-    fan.classList.remove('grabbing');
-    if (d.axis === 'y') return;
-    if (!d.axis) {
-      // A tap: on the front photo it opens full screen; on one behind it brings it forward.
-      const i = d.target ? cards.indexOf(d.target) : -1;
-      if (i < 0) return;
-      if (i === current()) openLightbox(ids, i, (j) => animateTo(nearest(j)));
-      else animateTo(nearest(i));
-      return;
-    }
-    const [tA, xA] = d.samples[0], [tB, xB] = d.samples[d.samples.length - 1];
-    // px per ms; too few milliseconds of samples gives a meaningless spike, so ignore it.
-    const v = tB - tA >= 12 ? clamp((xB - xA) / (tB - tA), -6, 6) : 0;
-    const step = W * 0.6;
-    let target = Math.round(pos + clamp(v * 280 / step, -14, 14));
-    const start = Math.round(d.pos0);
-    const moved = e.clientX - d.x0;
-    if (target === start && (Math.abs(moved) > 24 || Math.abs(v) > 0.35)) target = start + Math.sign(moved || v);
-    animateTo(target);
-  };
-  fan.addEventListener('pointerup', release);
-  fan.addEventListener('pointercancel', release);
-  addEventListener('resize', () => { measure(); render(); });
-
-  requestAnimationFrame(() => { measure(); render(); });
-  return sec;
 }
+
+// "All" interleaves the categories so makeup and hair alternate instead of coming in blocks.
+function interleave(categories) {
+  const out = [];
+  const lists = categories.map((c) => c.images.map((id, i) => ({ id, cat: c.name, n: i + 1, total: c.images.length })));
+  const total = lists.reduce((n, l) => n + l.length, 0);
+  const pos = lists.map(() => 0);
+  while (out.length < total) {
+    let best = -1, bestRatio = 2;
+    lists.forEach((l, i) => {
+      if (pos[i] >= l.length) return;
+      const r = pos[i] / l.length;
+      if (r < bestRatio) { bestRatio = r; best = i; }
+    });
+    out.push(lists[best][pos[best]++]);
+  }
+  return out;
+}
+const altText = (it) => `${LABEL[it.cat] || it.cat} ${it.n} מתוך ${it.total}`;
+
+/* ---------- masonry ---------- */
+// Each photo goes into the column that is shortest so far, using the sizes in dims.json,
+// so the columns end level and nothing jumps while photos load. Without sizes they are dealt in turn.
+let dims = {};
+const columnCount = () => (innerWidth >= 1100 ? 4 : innerWidth >= 720 ? 3 : 2);
+function makeColumns(k) {
+  const grid = $('grid');
+  grid.innerHTML = '';
+  return Array.from({ length: k }, () => { const c = document.createElement('div'); c.className = 'col'; grid.append(c); return c; });
+}
+function renderBlanks() {
+  const cols = makeColumns(columnCount());
+  cols.forEach((c) => { c.innerHTML = '<div class="tile blank"></div>'.repeat(3); });
+}
+function renderGrid() {
+  shown = all.filter((x) => !filter || x.cat === filter);
+  const cols = makeColumns(columnCount());
+  const heights = cols.map(() => 0);
+  $('grid').removeAttribute('aria-busy');
+  shown.forEach((it, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tile';
+    b.setAttribute('aria-label', `${altText(it)}, הגדלה`);
+    const im = new Image();
+    im.alt = altText(it);
+    im.loading = i < 8 ? 'eager' : 'lazy';
+    im.decoding = 'async';
+    im.onload = () => b.classList.add('loaded');
+    withFallback(im, it.id, 's', () => b.classList.add('failed'));
+    b.append(im);
+    b.onclick = () => openLightbox(i);
+    const d = dims[it.id];
+    if (d) {
+      b.style.aspectRatio = `${d[0]} / ${d[1]}`;
+      const k = heights.indexOf(Math.min(...heights));
+      heights[k] += d[1] / d[0];
+      cols[k].append(b);
+    } else {
+      const k = i % cols.length;
+      heights[k] += 4 / 3;
+      cols[k].append(b);
+    }
+  });
+}
+let lastCols = 0;
+addEventListener('resize', () => {
+  const k = columnCount();
+  if (k !== lastCols && all.length) { lastCols = k; renderGrid(); }
+});
 
 /* ---------- full screen view ---------- */
-const lb = { ids: [], i: 0, onChange: null, s: 1, x: 0, y: 0 };
+const lb = { i: 0, s: 1, x: 0, y: 0 };
 const lbImg = $('lbImg');
 const MAX_ZOOM = 5;
+let opener = null;
 
 function applyZoom(ease) {
   lbImg.classList.toggle('ease', !!ease);
   lbImg.style.transform = `translate(${lb.x}px, ${lb.y}px) scale(${lb.s})`;
   $('lbZoom').textContent = lb.s > 1.01 ? 'הקטנה' : 'הגדלה';
 }
-// Keep the zoomed photo from sliding off screen.
-function bound() {
+function bound() {   // keep a zoomed photo from sliding off screen
   const w = lbImg.offsetWidth * lb.s, h = lbImg.offsetHeight * lb.s;
   const mx = Math.max(0, (w - innerWidth) / 2), my = Math.max(0, (h - innerHeight) / 2);
   lb.x = clamp(lb.x, -mx, mx);
   lb.y = clamp(lb.y, -my, my);
 }
-// Zoom to scale s keeping the screen point (px, py) still.
-function zoomAt(s, px, py, ease) {
+function zoomAt(s, px, py, ease) {   // zoom keeping the screen point (px, py) still
   s = clamp(s, 1, MAX_ZOOM);
   const cx = innerWidth / 2, cy = innerHeight / 2;
   const qx = (px - cx - lb.x) / lb.s, qy = (py - cy - lb.y) / lb.s;
@@ -334,23 +333,21 @@ function zoomAt(s, px, py, ease) {
 }
 function resetZoom(ease) { lb.s = 1; lb.x = 0; lb.y = 0; applyZoom(ease); }
 
-function showPhoto(i) {
-  lb.i = mod(i, lb.ids.length);
+function show(i) {
+  lb.i = mod(i, shown.length);
   resetZoom(false);
-  lbImg.style.opacity = '.35';
+  lbImg.style.opacity = '.3';
   lbImg.onload = () => { lbImg.style.opacity = '1'; };
-  lbImg.alt = `תמונה ${lb.i + 1} מתוך ${lb.ids.length}`;
-  withFallback(lbImg, lb.ids[lb.i], 'l');
-  $('lbCount').textContent = `${pad(lb.i + 1)} / ${pad(lb.ids.length)}`;
-  [lb.i + 1, lb.i - 1].forEach((j) => { new Image().src = img(lb.ids[mod(j, lb.ids.length)], 'l'); });
-  if (lb.onChange) lb.onChange(lb.i);
+  lbImg.alt = altText(shown[lb.i]);
+  withFallback(lbImg, shown[lb.i].id, 'l');
+  $('lbCount').textContent = `${lb.i + 1} / ${shown.length}`;
+  [lb.i + 1, lb.i - 1].forEach((j) => { new Image().src = img(shown[mod(j, shown.length)].id, 'l'); });
 }
-
-function openLightbox(ids, i, onChange) {
-  lb.ids = ids; lb.onChange = onChange;
+function openLightbox(i) {
+  opener = document.activeElement;
   $('lightbox').classList.add('open');
   document.body.style.overflow = 'hidden';
-  showPhoto(i);
+  show(i);
   $('lbClose').focus();
   history.pushState({ lb: true }, '');
 }
@@ -359,37 +356,44 @@ function closeLightbox(fromHistory) {
   $('lightbox').classList.remove('open');
   document.body.style.overflow = '';
   lbImg.removeAttribute('src');
+  if (opener) opener.focus({ preventScroll: true });
   if (!fromHistory && history.state && history.state.lb) history.back();
 }
 
 $('lbClose').onclick = () => closeLightbox();
+$('lbNext').onclick = () => show(lb.i + 1);
+$('lbPrev').onclick = () => show(lb.i - 1);
 $('lbZoom').onclick = () => (lb.s > 1.01 ? resetZoom(true) : zoomAt(2.5, innerWidth / 2, innerHeight / 2, true));
 addEventListener('popstate', () => closeLightbox(true));
 addEventListener('keydown', (e) => {
   if (!$('lightbox').classList.contains('open')) return;
   if (e.key === 'Escape') closeLightbox();
-  if (e.key === 'ArrowLeft') showPhoto(lb.i + 1);
-  if (e.key === 'ArrowRight') showPhoto(lb.i - 1);
+  if (e.key === 'ArrowLeft') show(lb.i + 1);     // RTL: left is "next"
+  if (e.key === 'ArrowRight') show(lb.i - 1);
   if (e.key === '+' || e.key === '=') zoomAt(lb.s * 1.5, innerWidth / 2, innerHeight / 2, true);
   if (e.key === '-') zoomAt(lb.s / 1.5, innerWidth / 2, innerHeight / 2, true);
+  if (e.key === 'Tab') {   // keep focus inside the dialog
+    const f = ['lbZoom', 'lbClose', 'lbPrev', 'lbNext'].map($);
+    const k = f.indexOf(document.activeElement);
+    e.preventDefault();
+    f[mod(k + (e.shiftKey ? -1 : 1), f.length)].focus();
+  }
 });
 $('stage').addEventListener('wheel', (e) => {
   e.preventDefault();
   zoomAt(lb.s * Math.exp(-e.deltaY * 0.002), e.clientX, e.clientY, false);
 }, { passive: false });
 
-// Gestures: two fingers pinch, one finger pans when zoomed or swipes between photos when not,
-// a double tap zooms in or back out.
+// Gestures: pinch to zoom, drag to pan a zoomed photo, swipe sideways for the next one,
+// swipe down to close, double tap to zoom in or out.
 const pts = new Map();
 let g = null, lastTap = null;
 const stage = $('stage');
 function startGesture() {
   const p = [...pts.values()];
-  if (p.length >= 2) {
-    g = { pinch: true, d0: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), s0: lb.s, moved: true };
-  } else if (p.length === 1) {
-    g = { pinch: false, x0: p[0].x, y0: p[0].y, bx: lb.x, by: lb.y, moved: g ? g.moved : false };
-  } else g = null;
+  if (p.length >= 2) g = { pinch: true, d0: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y), s0: lb.s, moved: true };
+  else if (p.length === 1) g = { pinch: false, x0: p[0].x, y0: p[0].y, bx: lb.x, by: lb.y, moved: g ? g.moved : false };
+  else g = null;
 }
 stage.addEventListener('pointerdown', (e) => {
   try { stage.setPointerCapture(e.pointerId); } catch {}
@@ -402,8 +406,7 @@ stage.addEventListener('pointermove', (e) => {
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
   const p = [...pts.values()];
   if (g.pinch && p.length >= 2) {
-    const d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
-    zoomAt(g.s0 * d / g.d0, (p[0].x + p[1].x) / 2, (p[0].y + p[1].y) / 2, false);
+    zoomAt(g.s0 * Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) / g.d0, (p[0].x + p[1].x) / 2, (p[0].y + p[1].y) / 2, false);
     return;
   }
   const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
@@ -415,7 +418,7 @@ function endPointer(e) {
   if (!pts.has(e.pointerId)) return;
   const was = g;
   pts.delete(e.pointerId);
-  if (pts.size > 0) { startGesture(); return; }   // a finger is still down: keep panning from here
+  if (pts.size > 0) { startGesture(); return; }
   g = null;
   if (!was || was.pinch) { if (lb.s < 1.05) resetZoom(true); return; }
   const dx = e.clientX - was.x0, dy = e.clientY - was.y0;
@@ -428,30 +431,31 @@ function endPointer(e) {
     return;
   }
   if (lb.s > 1.01) return;
-  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) showPhoto(lb.i + (dx > 0 ? 1 : -1));   // RTL
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) show(lb.i + (dx > 0 ? 1 : -1));   // RTL
   else if (dy > 110) closeLightbox();
   else resetZoom(true);
 }
 stage.addEventListener('pointerup', endPointer);
 stage.addEventListener('pointercancel', endPointer);
 
-// Fade the page in once the typeface is ready, so it never flashes in a fallback font.
-const reveal = () => document.body.classList.add('ready');
-(document.fonts ? document.fonts.ready : Promise.resolve()).then(reveal);
-setTimeout(reveal, 1500);
-
+/* ---------- start ---------- */
+renderBlanks();
 Promise.all([
   fetch('settings.json', { cache: 'no-cache' }).then((r) => r.json()),
-  fetch('images.json', { cache: 'no-cache' }).then((r) => r.json())
-]).then(([s, data]) => {
+  fetch('images.json', { cache: 'no-cache' }).then((r) => r.json()),
+  fetch('dims.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))
+]).then(([s, data, sizes]) => {
+  dims = sizes || {};
   renderSettings(s);
-  // Makeup first, then hair, then anything else.
-  const order = ['איפור', 'תסרוקות'];
-  const cats = data.categories.filter((c) => c.images.length)
-    .sort((a, b) => ((order.indexOf(a.name) + 1) || 99) - ((order.indexOf(b.name) + 1) || 99));
-  for (const c of cats) $('fans').append(makeFan(c));
+  const categories = data.categories.filter((c) => c.images.length);
+  all = interleave(categories);
+  lastCols = columnCount();
+  renderFilters(categories);
+  renderGrid();
 }).catch(() => {
-  $('fans').innerHTML = '<p class="intro">לא הצלחנו לטעון את התמונות. נסי לרענן את הדף.</p>';
+  $('grid').innerHTML = '';
+  $('status').textContent = 'התמונות לא נטענו. נסי לרענן את הדף.';
+  $('status').hidden = false;
 });
 </script>
 </body>

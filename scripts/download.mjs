@@ -50,5 +50,28 @@ for (const f of await readdir(dir)) {
   if (f.endsWith('.jpg') && !keep.has(f)) { await unlink(path.join(dir, f)); removed++; }
 }
 
-console.log(`photos: ${ids.length}, downloaded ${fetched} files, removed ${removed}, failed ${failed}`);
+// Record each photo's width and height (dims.json next to the photos' folder), so the page can
+// lay out the gallery before the photos arrive, with no jumping.
+function jpegSize(buf) {
+  let i = 2;
+  while (i + 9 < buf.length) {
+    if (buf[i] !== 0xff) { i++; continue; }
+    const m = buf[i + 1];
+    if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) {
+      return [buf.readUInt16BE(i + 7), buf.readUInt16BE(i + 5)];
+    }
+    i += 2 + buf.readUInt16BE(i + 2);
+  }
+  return null;
+}
+const dims = {};
+for (const id of ids) {
+  try {
+    const size = jpegSize(await readFile(path.join(dir, `${id}-s.jpg`)));
+    if (size) dims[id] = size;
+  } catch {}
+}
+await writeFile(path.join(dir, '..', 'dims.json'), JSON.stringify(dims) + '\n');
+
+console.log(`photos: ${ids.length}, downloaded ${fetched} files, removed ${removed}, failed ${failed}, sizes ${Object.keys(dims).length}`);
 // A few failures are fine: the page falls back to loading those straight from Drive.
